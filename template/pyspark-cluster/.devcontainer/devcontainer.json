@@ -1,0 +1,64 @@
+{
+    "name": "PySpark devcontainer with Spark cluster",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "spark-master",
+    "workspaceFolder": "/home/jovyan/workspace",
+    "shutdownAction": "stopCompose",
+    "features": {
+        "ghcr.io/devcontainers/features/common-utils:2": {
+            "installOhMyZsh": true,
+            "installOhMyZshConfig": true,
+            "upgradePackages": false,
+            "username": "jovyan",
+            "userUid": "automatic",
+            "userGid": "automatic"
+        }
+    },
+    "forwardPorts": [
+        8888,
+        8080,
+        8181,
+        8281
+    ],
+    "portsAttributes": {
+        "8888": {
+            "label": "Jupyter Lab"
+        },
+        "8080": {
+            "label": "Spark Master UI"
+        },
+        "8181": {
+            "label": "Spark Worker 1 UI"
+        },
+        "8281": {
+            "label": "Spark Worker 2 UI"
+        }
+    },
+    "remoteEnv": {
+        "PYSPARK_PYTHON": "/opt/conda/bin/python",
+        "PYSPARK_DRIVER_PYTHON": "/opt/conda/bin/python"
+    },
+    "postCreateCommand": "if [ -f requirements.txt* ]; then pip install -r requirements.txt; fi",
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "zsh",
+                "python.defaultInterpreterPath": "/opt/conda/bin/python",// use same version as pyspark
+                "jupyter.themeMatplotlibPlots": true,
+                "jupyter.widgetScriptSources": [
+                    "unpkg.com",
+                    "jsdelivr.com"
+                ],
+                "jupyter.kernels.excludePythonEnvironments": [
+                    "/usr/bin/python3",
+                    "/bin/python3"
+                ]
+            },
+            "extensions": [
+                "ms-python.python",
+                "ms-toolsai.jupyter"
+            ]
+        }
+    },
+    "remoteUser": "jovyan"
+}

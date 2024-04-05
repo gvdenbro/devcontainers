@@ -1,0 +1,13 @@
+{
+    "id": "pyspark-cluster",
+    "version": "1.0.0",
+    "name": "PySpark cluster devcontainer",
+    "description": "A devcontainer with a spark cluster for pyspark development",
+    "documentationURL": "https://github.com/gvdenbro/devcontainers/",
+    "publisher": "gerg",
+    "platforms": [
+        "Python",
+        "R",
+        "Jupyter"
+    ]
+}

@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  spark-master:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    user: jovyan
+    command:
+    - /bin/bash
+    - -c
+    - |
+      jupyter-lab --notebook-dir=/home/jovyan/workspace --no-browser --NotebookApp.token='' --NotebookApp.password='' &
+      sudo -E /usr/local/spark/sbin/start-master.sh
+    volumes:
+      - ../:/home/jovyan/workspace:cached
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://spark-master:8080 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    environment:
+      SPARK_NO_DAEMONIZE: true
+      PYSPARK_PYTHON: "/opt/conda/bin/python"
+      PYSPARK_DRIVER_PYTHON: "/opt/conda/bin/python"
+
+  spark-worker-1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+    user: jovyan
+    command: sudo -E /usr/local/spark/sbin/start-worker.sh --webui-port 8181 spark://spark-master:7077
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    network_mode: service:spark-master
+    environment:
+      SPARK_MODE: worker
+      SPARK_NO_DAEMONIZE: true
+      SPARK_WORKER_CORES: 2
+      SPARK_WORKER_MEMORY: 2g
+      PYSPARK_PYTHON: "/opt/conda/bin/python"
+      PYSPARK_DRIVER_PYTHON: "/opt/conda/bin/python"
+
+  spark-worker-2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+    user: jovyan
+    command: sudo -E /usr/local/spark/sbin/start-worker.sh --webui-port 8281 spark://spark-master:7077
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    network_mode: service:spark-master
+    environment:
+      SPARK_MODE: worker
+      SPARK_NO_DAEMONIZE: true
+      SPARK_WORKER_CORES: 2
+      SPARK_WORKER_MEMORY: 2g
+      PYSPARK_PYTHON: "/opt/conda/bin/python"
+      PYSPARK_DRIVER_PYTHON: "/opt/conda/bin/python"
